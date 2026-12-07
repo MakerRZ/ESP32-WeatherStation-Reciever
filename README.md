@@ -27,3 +27,4 @@ By the end of 2026, a custom receiver can be built for two specific weather stat
 
 (More may follow)
 
+## Basic Requirements
