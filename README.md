@@ -9,7 +9,7 @@ Wouldn't it be great to
 - Or to use the weather data as an MQTT payload?
 - Or even to send the weather data to your own Zigbee or Thread network?
 
-And all of that without a third-party cloud service—and at no extra cost? That would be so awesome!
+And all of that without a third-party cloud service — and at no extra cost? That would be so awesome!
 
 This project was launched to address this challenge.
 
