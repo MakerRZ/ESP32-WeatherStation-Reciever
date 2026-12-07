@@ -1,7 +1,7 @@
 # A weather station receiver based on an ESP32 chip
 
 ## Introduction
-Having a own weather station in the garden is great. The outdoor unit transmits its readings via radio, and the indoor unit displays them neatly on an indoor screen. So far, so good! But isn’t that a bit boring?   
+Having a own weather station outside is great. The current weather readings are shown neatly on an indoor display. So far, so good! But isn’t that a bit boring?   
 
 Wouldn't it be great to integrate weather data:
 
