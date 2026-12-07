@@ -1,4 +1,4 @@
-# ESP32-Bresser-6in1-Reciever
+# A WeatherStation-Reciever based on ESP32
 
 ## Introduction
 Having a own weather station in the garden is great. The outdoor unit transmits its readings via radio, and the indoor unit displays them neatly on an indoor screen. So far, so good! But isn’t that a bit boring?   
