@@ -4,10 +4,10 @@
 Having a own weather station outside is great. The current weather readings are shown neatly on an indoor display. So far, so good!
 But isn’t that a bit boring?   
 
-Wouldn't it be great to integrate weather data:
-- into your own smart home (e.g., Home Assistant)?
+Wouldn't it be great to 
+- integrate weather data into your own smart home (e.g., Home Assistant)?
 - Or to use the weather data as an MQTT payload?
-- Or even to send the data to your own Zigbee or Thread network?
+- Or even to send the weather data to your own Zigbee or Thread network?
 
 And all of that without a third-party cloud service—and at no extra cost? That would be so awesome!
 
