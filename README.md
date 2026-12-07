@@ -8,3 +8,8 @@ Wouldn’t it be nice to integrate the readings from your weather station into H
 This project was launched to address this challenge.
 
 ## Project Overview
+
+
+
+<img width="1260" height="597" alt="Project" src="https://github.com/user-attachments/assets/67b2147a-d382-4bb5-8abd-97a3e65ae8d7" />
+
