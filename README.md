@@ -28,3 +28,6 @@ By the end of 2026, a custom receiver can be built for two specific weather stat
 (More may follow)
 
 ## Basic Requirements
+- Your own weather station (see above)
+- A basic understanding of how to use ESPhome ([more infos](https://esphome.io/))
+- A desire to tinker and solder
