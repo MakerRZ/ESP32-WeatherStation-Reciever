@@ -1,10 +1,10 @@
 # A weather station receiver based on an ESP32 chip
 
 ## Introduction
-Having a own weather station outside is great. The current weather readings are shown neatly on an indoor display. So far, so good! But isn’t that a bit boring?   
+Having a own weather station outside is great. The current weather readings are shown neatly on an indoor display. So far, so good!
+But isn’t that a bit boring?   
 
 Wouldn't it be great to integrate weather data:
-
 - into your own smart home (e.g., Home Assistant)?
 - Or to use the weather data as an MQTT payload?
 - Or even to send the data to your own Zigbee or Thread network?
