@@ -1,4 +1,4 @@
-# A weather station receiver based on an ESP32 chip
+# A custom weather station receiver based on an ESP32 chip
 
 ## Introduction
 Having a own weather station outside is great. The current weather readings are shown neatly on an indoor display. So far, so good!
