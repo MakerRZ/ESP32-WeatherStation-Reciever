@@ -14,7 +14,7 @@ And all of that without a third-party cloud service—and at no extra cost? That
 This project was launched to address this challenge.
 
 ## Project Overview
-
+Many, if not all, weather stations transmit weather data via radio waves. These signals are broadcast, and any compatible receiver can pick them up. This allows the data to be displayed, for example, on an indoor screen. To use the weather data in a different way, you’ll need to build your own receiver. There are various approaches to this, but this project aims to use the data in a smart home setup. To make this accessible even to less experienced hobbyists, the project is designed to be as simple and inexpensive as possible.   
 
 <img width="1242" height="589" alt="Project01" src="https://github.com/user-attachments/assets/a9864d89-8fa9-4f1a-88d0-481c7845dbb2" />
 
