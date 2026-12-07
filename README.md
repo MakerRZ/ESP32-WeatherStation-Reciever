@@ -45,6 +45,7 @@ This project builds upon the excellent work and contributions of other developer
 Special thanks to:
 
 - **[Martin-Laclaustra](https://github.com/Martin-Laclaustra)** – For developing the original BresserWeatherSensorReceiver library.
-- **[MakerRZ](https://github.com/MakerRZ)** – For further development and adaptation of the receiver library for ESP32 and ESPHome.
+- **[RTL_433 - project](https://github.com/merbanan/rtl_433)** - without them, this project would not have been possible
+- **[Parrel](https://github.com/parrel/esphome-vevor-7in1)** – For further development and adaptation of the receiver library for ESP32 and ESPHome.
 
 Thank you to all developers and contributors who make their work available to the open-source community. Their contributions provide a valuable foundation for projects like this one.
