@@ -22,7 +22,7 @@ To use the weather data in a different way, you’ll need to build your own rece
 
 By the end of 2026, a custom receiver can be built for two specific weather stations:
 
-- Bresser 6-in-1 https://www.bresser.com/p/bresser-wi-fi-colour-weather-station-with-5-in-1-professional-sensor-7002580
+- Bresser 6-in-1 ([info](https://www.bresser.com/p/bresser-wi-fi-colour-weather-station-with-5-in-1-professional-sensor-7002580))
 - Vevor 7-in-1  
 
 (More may follow)
