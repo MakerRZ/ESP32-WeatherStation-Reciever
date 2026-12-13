@@ -229,7 +229,8 @@ cc1101:
 
 vevor_decoder:
   cc1101_id: radio
-  sensor_id: 0xF870
+  # Set this once you have seen your station's id in the logs, so a neighbour's station cannot feed data into your sensors.
+  #sensor_id: 0x1A2B
 
   temperature:
     name: "Outdoor Temperature"
