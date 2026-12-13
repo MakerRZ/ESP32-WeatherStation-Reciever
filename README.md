@@ -20,10 +20,11 @@ To use the weather data in a different way, you’ll need to build your own rece
 
 <img width="1242" height="589" alt="Project01" src="https://github.com/user-attachments/assets/a9864d89-8fa9-4f1a-88d0-481c7845dbb2" />
 
-By the end of 2026, a custom receiver can be built for two specific weather stations:
+By the end of 2026, a custom receiver can be built for a few specific weather stations:
 
 - Bresser 6-in-1 ([info](https://www.bresser.com/p/bresser-wi-fi-colour-weather-station-with-5-in-1-professional-sensor-7002580))
-- Vevor 7-in-1 ([info](https://www.vevor.com/weather-station-c_12074/vevor-7-in-1-wi-fi-weather-station-7-5-in-color-display-home-weather-station-indoor-outdoor-with-solar-wireless-outdoor-sensor-alarm-alerts-for-temperature-humidity-wind-speed-direction-rain-p_010918829979)) 
+- Vevor 7-in-1 ([info](https://www.vevor.com/weather-station-c_12074/vevor-7-in-1-wi-fi-weather-station-7-5-in-color-display-home-weather-station-indoor-outdoor-with-solar-wireless-outdoor-sensor-alarm-alerts-for-temperature-humidity-wind-speed-direction-rain-p_010918829979))
+- Infactory Wireless Sensor Wetterstation (sold in Germany by [Pearl](https://www.pearl.de/a-NC3982-3041.shtml))
 
 (More may follow)
 
