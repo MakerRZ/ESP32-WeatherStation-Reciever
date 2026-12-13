@@ -93,6 +93,6 @@ sensor:
 
 binary_sensor:
   - platform: template
-    name: "Battery-State"
+    name: "Battery-Level"
     id: infactory_battery_low
     device_class: battery
