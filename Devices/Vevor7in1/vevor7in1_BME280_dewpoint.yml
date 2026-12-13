@@ -1,6 +1,6 @@
 # CC1101 working, BME280 integrated.
 # BME280 measurements are updated after receiving a weather telegram.
-# BME280 temperature offset: -5.7°C (current configuration).
+# BME280 temperature offset: 0°C.
 # Indoor dew point is calculated using BME280 values.
 # Outdoor dew point is calculated using VEVOR values.
 
@@ -81,7 +81,7 @@ sensor:
       id: bme280_temperature
       oversampling: 16x
       filters:
-        - offset: -5.7
+        - offset: 0.0
 
     pressure:
       name: "Air Pressure"
@@ -95,7 +95,7 @@ sensor:
       id: bme280_humidity
       oversampling: 16x
       filters:
-        - offset: +15.0
+        - offset: 0.0
       on_value:
         then:
           - script.execute: calculate_indoor_dew_point
