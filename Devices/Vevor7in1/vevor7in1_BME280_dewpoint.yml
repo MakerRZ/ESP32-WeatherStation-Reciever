@@ -81,7 +81,7 @@ sensor:
       id: bme280_temperature
       oversampling: 16x
       filters:
-        - offset: -2.0
+        - offset: 0.0
 
     pressure:
       name: "Air Pressure"
@@ -95,7 +95,7 @@ sensor:
       id: bme280_humidity
       oversampling: 16x
       filters:
-        - offset: +15.0
+        - offset: 0.0
       on_value:
         then:
           - script.execute: calculate_indoor_dew_point
