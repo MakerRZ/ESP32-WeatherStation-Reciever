@@ -21,8 +21,10 @@
 external_components:
   - source:
       type: git
-      url: https://github.com/MakerRZ/ESP32-Bresser-6in1-Reciever
+      url: https://github.com/MakerRZ/ESP32-WeatherStation-Reciever.git
       ref: main
+      path: Devices/Bresser6in1/components
+    refresh: 0s
     components:
       - bresser_decoder
 
