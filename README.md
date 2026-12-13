@@ -36,7 +36,6 @@ By the end of 2026, a custom receiver can be built for two specific weather stat
 - ESP32 - Chip  
 (Any ESP32 should work. We've had good results with a Lolin ESP32-C3. If you plan to use Zigbee or Thread, you'll need an ESP32-C6.) 
 - CC1101 - Radio-Chip
-  (ysycvsyxc
 - bme280
 
 
