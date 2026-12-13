@@ -1,8 +1,12 @@
-#CC1101 funktionier, BME280 ist integriert, BME-Messwerte werden nach einem Telegram-Empfang geholt, BME-Temp-Offset von -2°C, Taupunkt inne wird mit den Werten des BME280 berechnet, Taupunkt außen mit den vevor werten
+# CC1101 working, BME280 integrated.
+# BME280 measurements are updated after receiving a weather telegram.
+# BME280 temperature offset: -5.7°C (current configuration).
+# Indoor dew point is calculated using BME280 values.
+# Outdoor dew point is calculated using VEVOR values.
 
 esphome:
-  name: wetterstation2-0
-  friendly_name: Weather Station 2.0
+  name: vevor_weatherstation
+  friendly_name: WeatherStation7in1
 
 esp32:
   board: esp32-c3-devkitm-1
@@ -20,12 +24,6 @@ api:
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
-
-  manual_ip:
-    static_ip: 192.168.3.25
-    gateway: 192.168.3.1
-    subnet: 255.255.255.0
-    dns1: 192.168.3.1
 
   ap:
     ssid: "Weather Station Fallback"
@@ -67,12 +65,12 @@ i2c:
   scan: true
 
 # --------------------------------------------------
-# SENSOREN
+# SENSORS
 # --------------------------------------------------
 
 sensor:
 
-  # BME280 - Innenmessung
+  # BME280 - Indoor measurements
   - platform: bme280_i2c
     id: bme280_sensor
     address: 0x76
@@ -102,7 +100,7 @@ sensor:
         then:
           - script.execute: calculate_indoor_dew_point
 
-  # Indoor Taupunkt - aus BME280
+  # Indoor dew point - calculated from BME280 values
   - platform: template
     name: "Indoor Dew Point"
     id: indoor_dew_point
@@ -112,7 +110,7 @@ sensor:
     accuracy_decimals: 1
     update_interval: never
 
-  # Outdoor Taupunkt - aus VEVOR
+  # Outdoor dew point - calculated from VEVOR values
   - platform: template
     name: "Outdoor Dew Point"
     id: outdoor_dew_point
@@ -123,7 +121,7 @@ sensor:
     update_interval: never
 
 # --------------------------------------------------
-# STATUS-SENSOREN
+# STATUS SENSORS
 # --------------------------------------------------
 
 binary_sensor:
@@ -140,12 +138,12 @@ text_sensor:
     update_interval: never
 
 # --------------------------------------------------
-# TAUPUNKTBERECHNUNGEN
+# DEW POINT CALCULATIONS
 # --------------------------------------------------
 
 script:
 
-  # Indoor: BME280
+  # Indoor dew point: BME280
   - id: calculate_indoor_dew_point
     mode: restart
     then:
@@ -178,7 +176,7 @@ script:
             id(indoor_dew_point).publish_state(dew_point);
           }
 
-  # Outdoor: VEVOR
+  # Outdoor dew point: VEVOR
   - id: calculate_outdoor_dew_point
     mode: restart
     then:
@@ -212,7 +210,7 @@ script:
           }
 
 # --------------------------------------------------
-# TELEGRAM-EMPFANGSSTATUS
+# TELEGRAM RECEPTION STATUS
 # --------------------------------------------------
 
 interval:
@@ -226,13 +224,18 @@ interval:
           id(telegram_status).publish_state(reception_ok);
 
 # --------------------------------------------------
-# VEVOR 7-IN-1 EMPFANG
+# VEVOR 7-IN-1 RECEPTION
 # --------------------------------------------------
 
 external_components:
-  - source: github://MakerRZ/Vevor-7in1-WeatherStation-Reciever@main
-    components: [vevor_decoder]
+  - source:
+      type: git
+      url: https://github.com/MakerRZ/ESP32-WeatherStation-Reciever.git
+      ref: main
+      path: Devices/Vevor7in1/components
     refresh: 0s
+    components:
+      - vevor_decoder
 
 spi:
   clk_pin: GPIO4
@@ -281,44 +284,5 @@ vevor_decoder:
 
               return now.strftime("%H:%M:%S");
 
-        # BME280 bei jedem Telegramm auslesen
-        - component.update: bme280_sensor
-
-  humidity:
-    name: "Outdoor Humidity"
-    id: outdoor_humidity
-    on_value:
-      then:
-        - script.execute: calculate_outdoor_dew_point
-
-  wind_speed:
-    name: "Wind Speed"
-
-  wind_gust:
-    name: "Wind Gust"
-
-  wind_direction:
-    name: "Wind Direction"
-
-  # Originaler kumulativer Regenmengensensor
-  rain:
-    name: "Rain Total"
-    id: rain_total
-
-  uv_index:
-    name: "UV Index"
-
-  illuminance:
-    name: "Illuminance"
-
-  battery_low:
-    name: "Weather Station Low Battery"
-
-  rssi:
-    name: "Weather Station Signal Strength"
-
-  frequency_offset:
-    name: "Weather Station Frequency Offset"
-
-  link_quality:
-    name: "Weather Station Link Quality"
+        # Read BME280 after every received weather telegram
+        - component.update: bme
