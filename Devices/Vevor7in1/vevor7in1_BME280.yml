@@ -1,0 +1,320 @@
+# CC1101 working, BME280 integrated.
+# BME280 measurements are updated after receiving a weather telegram.
+# BME280 temperature offset: 0°C.
+# Indoor dew point is calculated using BME280 values.
+# Outdoor dew point is calculated using VEVOR values.
+
+esphome:
+  name: weatherstation
+  friendly_name: WeatherStation7in1
+
+esp32:
+  board: esp32-c3-devkitm-1
+  variant: esp32c3
+  framework:
+    type: esp-idf
+
+logger:
+  level: DEBUG
+
+api:
+  encryption:
+    key: !secret wetterstation__encryption_key
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  ap:
+    ssid: "Weather Station Fallback"
+
+captive_portal:
+
+web_server:
+  port: 80
+  version: 2
+
+time:
+  - platform: sntp
+    id: ha_time
+    timezone: Europe/Berlin
+    servers:
+      - de.pool.ntp.org
+      - pool.ntp.org
+      - time.google.com
+
+globals:
+  - id: last_telegram_ms
+    type: uint32_t
+    initial_value: '0'
+    restore_value: false
+
+  - id: telegram_received
+    type: bool
+    initial_value: 'false'
+    restore_value: false
+
+# --------------------------------------------------
+# I2C - BME280
+# --------------------------------------------------
+
+i2c:
+  sda: GPIO8
+  scl: GPIO6
+  frequency: 50kHz
+  scan: true
+
+# --------------------------------------------------
+# SENSORS
+# --------------------------------------------------
+
+sensor:
+
+  # BME280 - Indoor measurements
+  - platform: bme280_i2c
+    id: bme280_sensor
+    address: 0x76
+    update_interval: never
+
+    temperature:
+      name: "Indoor Temperature"
+      id: bme280_temperature
+      oversampling: 16x
+      filters:
+        - offset: 0.0
+
+    pressure:
+      name: "Air Pressure"
+      id: bme280_pressure
+      oversampling: 16x
+      filters:
+        - offset: 0.0
+
+    humidity:
+      name: "Indoor Humidity"
+      id: bme280_humidity
+      oversampling: 16x
+      filters:
+        - offset: 0.0
+      on_value:
+        then:
+          - script.execute: calculate_indoor_dew_point
+
+  # Indoor dew point - calculated from BME280 values
+  - platform: template
+    name: "Indoor Dew Point"
+    id: indoor_dew_point
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: never
+
+  # Outdoor dew point - calculated from VEVOR values
+  - platform: template
+    name: "Outdoor Dew Point"
+    id: outdoor_dew_point
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: never
+
+# --------------------------------------------------
+# STATUS SENSORS
+# --------------------------------------------------
+
+binary_sensor:
+  - platform: template
+    name: "Weather Telegram Reception"
+    id: telegram_status
+    device_class: connectivity
+
+text_sensor:
+  - platform: template
+    name: "Last Weather Telegram"
+    id: last_telegram
+    icon: mdi:clock-check-outline
+    update_interval: never
+
+# --------------------------------------------------
+# INDOOR DEW POINT CALCULATION
+# --------------------------------------------------
+
+script:
+
+  - id: calculate_indoor_dew_point
+    mode: restart
+    then:
+      - lambda: |-
+          if (!id(bme280_temperature).has_state() ||
+              !id(bme280_humidity).has_state())
+            return;
+
+          float temperature = id(bme280_temperature).state;
+          float humidity = id(bme280_humidity).state;
+
+          if (!std::isfinite(temperature) ||
+              !std::isfinite(humidity))
+            return;
+
+          if (humidity <= 0.0 || humidity > 100.0)
+            return;
+
+          const float a = 17.62;
+          const float b = 243.12;
+
+          float gamma =
+            std::log(humidity / 100.0) +
+            (a * temperature) / (b + temperature);
+
+          float dew_point =
+            (b * gamma) / (a - gamma);
+
+          if (std::isfinite(dew_point)) {
+            id(indoor_dew_point).publish_state(dew_point);
+          }
+
+# --------------------------------------------------
+# TELEGRAM RECEPTION STATUS
+# --------------------------------------------------
+
+interval:
+  - interval: 10s
+    then:
+      - lambda: |-
+          bool reception_ok =
+            id(telegram_received) &&
+            (millis() - id(last_telegram_ms) < 360000);
+
+          id(telegram_status).publish_state(reception_ok);
+
+# --------------------------------------------------
+# VEVOR 7-IN-1 RECEPTION
+# --------------------------------------------------
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/MakerRZ/ESP32-WeatherStation-Reciever.git
+      ref: main
+      path: Devices/Vevor7in1/components
+    refresh: 0s
+    components:
+      - vevor_decoder
+
+spi:
+  clk_pin: GPIO4
+  miso_pin: GPIO5
+  mosi_pin: GPIO2
+  interface: hardware
+
+cc1101:
+  id: radio
+  cs_pin: GPIO10
+  gdo0_pin: GPIO1
+
+  frequency: 868.40MHz
+  modulation_type: 2-FSK
+  symbol_rate: 11260
+  fsk_deviation: 38kHz
+  filter_bandwidth: 203kHz
+  foc_bs_cs_gate: false
+
+  packet_mode: true
+  packet_length: 21
+
+  sync1: 0xCA
+  sync0: 0x54
+
+vevor_decoder:
+  cc1101_id: radio
+  # Set this once you have seen your station's id in the logs, so a neighbour's station cannot feed data into your sensors.
+  #sensor_id: 0x1A2B
+
+  temperature:
+    name: "Outdoor Temperature"
+    id: outdoor_temperature
+    on_value:
+      then:
+        - lambda: |-
+            id(last_telegram_ms) = millis();
+            id(telegram_received) = true;
+
+        - text_sensor.template.publish:
+            id: last_telegram
+            state: !lambda |-
+              auto now = id(ha_time).now();
+
+              if (!now.is_valid())
+                return std::string("Time not synchronized");
+
+              return now.strftime("%H:%M:%S");
+
+        # Update BME280 after every received weather telegram
+        - component.update: bme280_sensor
+
+  humidity:
+    name: "Outdoor Humidity"
+    id: outdoor_humidity
+    on_value:
+      then:
+        - lambda: |-
+            if (!id(outdoor_temperature).has_state())
+              return;
+
+            float temperature = id(outdoor_temperature).state;
+            float humidity = x;
+
+            if (!std::isfinite(temperature) ||
+                !std::isfinite(humidity))
+              return;
+
+            if (humidity <= 0.0 || humidity > 100.0)
+              return;
+
+            const float a = 17.62;
+            const float b = 243.12;
+
+            float gamma =
+              std::log(humidity / 100.0) +
+              (a * temperature) / (b + temperature);
+
+            float dew_point =
+              (b * gamma) / (a - gamma);
+
+            if (std::isfinite(dew_point)) {
+              id(outdoor_dew_point).publish_state(dew_point);
+            }
+
+  wind_speed:
+    name: "Wind Speed"
+
+  wind_gust:
+    name: "Wind Gust"
+
+  wind_direction:
+    name: "Wind Direction"
+
+  # Original cumulative rainfall sensor
+  rain:
+    name: "Rain Total"
+    id: rain_total
+
+  uv_index:
+    name: "UV Index"
+
+  illuminance:
+    name: "Illuminance"
+
+  battery_low:
+    name: "Weather Station Low Battery"
+
+  rssi:
+    name: "Weather Station Signal Strength"
+
+  frequency_offset:
+    name: "Weather Station Frequency Offset"
+
+  link_quality:
+    name: "Weather Station Link Quality"
