@@ -5,7 +5,7 @@
 # Outdoor dew point is calculated using VEVOR values.
 
 esphome:
-  name: vevor_weatherstation
+  name: weatherstation
   friendly_name: WeatherStation7in1
 
 esp32:
