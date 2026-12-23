@@ -1,4 +1,3 @@
-```yaml
 # CC1101 working.
 # VEVOR 7-in-1 weather station receiver.
 # No BME280.
@@ -183,4 +182,3 @@ vevor_decoder:
 
   link_quality:
     name: "Weather Station Link Quality"
-```
