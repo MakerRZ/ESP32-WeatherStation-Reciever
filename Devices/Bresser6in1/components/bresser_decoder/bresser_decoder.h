@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include <cstdint>
@@ -75,10 +74,6 @@ inline Result decode(const std::vector<uint8_t> &x) {
 
   result.valid = true;
 
-  // Batteriestatus
-  result.battery_ok = (x[13] >> 1) & 1;
-  result.battery_valid = true;
-
   // Winddaten
   uint8_t iw7 = x[7] ^ 0xFF;
   uint8_t iw8 = x[8] ^ 0xFF;
@@ -117,8 +112,13 @@ inline Result decode(const std::vector<uint8_t> &x) {
     result.wind_valid = true;
   }
 
-  // Temperatur, Feuchte und UV
+  // Batterie, Temperatur, Feuchte und UV
   if (flags == 0) {
+    // Batteriestatus: nur hier gültig, in Regentelegrammen
+    // enthält Byte 13 Ziffern der Regenmenge
+    result.battery_ok = (x[13] >> 1) & 1;
+    result.battery_valid = true;
+
     uint8_t temp_hundreds = x[12] >> 4;
     uint8_t temp_tens = x[12] & 0x0F;
     uint8_t temp_units = x[13] >> 4;
